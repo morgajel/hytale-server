@@ -1,0 +1,17 @@
+---
+- name: Reload systemd
+  ansible.builtin.systemd_service:
+    daemon_reload: true
+  become: true
+
+- name: Restart hytale server
+  ansible.builtin.systemd_service:
+    name: "{{ hytale_systemd_service }}"
+    state: restarted
+  become: true
+
+- name: Stop hytale server
+  ansible.builtin.systemd_service:
+    name: "{{ hytale_systemd_service }}"
+    state: stopped
+  become: true

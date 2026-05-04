@@ -1,0 +1,46 @@
+---
+hytale_user: hytale
+hytale_group: hytale
+hytale_user_shell: /usr/sbin/nologin
+hytale_user_home: /var/lib/hytale
+
+# Where the server lives
+hytale_install_dir: /opt/hytale-server
+# where the installer downloads and unpacks the game files
+hytale_installer_dir: /opt/hytale-installer
+# where the server stores world data, player data, and other runtime-generated files
+hytale_data_dir: /var/lib/hytale
+# where configuration files are stored
+hytale_config_dir: /etc/hytale
+# Where logs are stored
+hytale_log_dir: /var/log/hytale
+# where the game.zip is stored
+hytale_game_zip: "{{ hytale_installer_dir }}/game.zip"
+
+# Our domain and port configuration
+hytale_domain: hytale.example.com
+hytale_port: 5520
+hytale_bind_address: "0.0.0.0"
+
+hytale_jvm_memory_min: 6400m
+hytale_jvm_memory_max: 12800m
+hytale_systemd_service: hytale-server
+
+hytale_downloader_url: https://downloader.hytale.com/hytale-downloader.zip
+hytale_downloader_timeout: 600
+
+hytale_required_packages:
+  - openjdk-25-jre
+  - unzip
+  - curl
+  - rsync
+  - inxi
+
+hytale_backup_enabled: true
+hytale_backup_schedule: "0 2 * * *"
+hytale_backup_retention_days: 7
+
+hytale_downloader_access_token: ""
+hytale_downloader_refresh_token: ""
+hytale_downloader_expires_at: 0
+hytale_downloader_branch: "release"

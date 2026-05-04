@@ -1,0 +1,6 @@
+# python requirements file
+ansible
+molecule
+molecule-podman
+ansible-lint
+yamllint

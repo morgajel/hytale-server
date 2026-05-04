@@ -1,0 +1,90 @@
+---
+- name: Update package cache
+  ansible.builtin.apt:
+    update_cache: true
+  become: true
+
+- name: Install required packages
+  ansible.builtin.apt:
+    package: "{{ hytale_required_packages }}"
+    state: present
+  become: true
+
+- name: Create hytale group
+  ansible.builtin.group:
+    name: "{{ hytale_group }}"
+    system: true
+    state: present
+  become: true
+
+- name: Create hytale system user
+  ansible.builtin.user:
+    name: "{{ hytale_user }}"
+    group: "{{ hytale_group }}"
+    shell: "{{ hytale_user_shell }}"
+    home: "{{ hytale_user_home }}"
+    createhome: true
+    system: true
+    state: present
+  become: true
+
+- name: Create required directories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: "{{ hytale_user }}"
+    group: "{{ hytale_group }}"
+    mode: '0750'
+  loop:
+    - "{{ hytale_install_dir }}"
+    - "{{ hytale_installer_dir }}"
+    - "{{ hytale_data_dir }}"
+    - "{{ hytale_config_dir }}"
+    - "{{ hytale_log_dir }}"
+  become: true
+
+- name: Create backup directory
+  ansible.builtin.file:
+    path: "{{ hytale_data_dir }}/backups"
+    state: directory
+    owner: "{{ hytale_user }}"
+    group: "{{ hytale_group }}"
+    mode: '0700'
+  become: true
+
+# - name: Stat HytaleServer.jar for checksum verification
+#   ansible.builtin.stat:
+#     path: "{{ hytale_install_dir }}/HytaleServer.jar"
+#     checksum_algorithm: sha256
+#   register: hytale_jar_stat
+#   become: true
+#   become_user: "{{ hytale_user }}"
+
+- name: Download Hytale downloader
+  ansible.builtin.get_url:
+    url: "{{ hytale_downloader_url }}"
+    dest: "{{ hytale_installer_dir }}/hytale-downloader.zip"
+    mode: '0644'
+    timeout: "{{ hytale_downloader_timeout }}"
+
+
+- name: Extract Hytale downloader
+  ansible.builtin.unarchive:
+    src: "{{ hytale_installer_dir }}/hytale-downloader.zip"
+    dest: "{{ hytale_installer_dir }}"
+    remote_src: true
+    owner: "{{ hytale_user }}"
+    group: "{{ hytale_group }}"
+  become: true
+
+- name: Run Hytale downloader
+  ansible.builtin.command:
+    argv:
+      - hytale-downloader-linux-amd64
+      - -download-path
+      - "{{ hytale_game_zip }}"
+    creates: "{{ hytale_game_zip }}"
+  environment:
+    PATH: "{{ hytale_installer_dir }}"
+
+# TODO finish it...
