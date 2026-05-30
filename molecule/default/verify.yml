@@ -1,0 +1,66 @@
+---
+- name: Verify
+  hosts: all
+  gather_facts: true
+  tasks:
+    - name: Check hytale user exists
+      ansible.builtin.user:
+        name: hytale
+        state: present
+      check_mode: true
+      register: user_check
+
+    - name: Assert hytale user exists
+      ansible.builtin.assert:
+        that:
+          - not user_check.changed
+
+    - name: Check hytale group exists
+      ansible.builtin.group:
+        name: hytale
+        state: present
+      check_mode: true
+      register: group_check
+
+    - name: Assert hytale group exists
+      ansible.builtin.assert:
+        that:
+          - not group_check.changed
+
+    - name: Check required directories exist
+      ansible.builtin.stat:
+        path: "{{ item }}"
+      register: dir_check
+      loop:
+        - /opt/hytale-server
+        - /var/lib/hytale
+        - /etc/hytale
+        - /var/log/hytale
+
+    - name: Assert directories exist
+      ansible.builtin.assert:
+        that:
+          - item.stat.exists
+          - item.stat.isdir
+      loop: "{{ dir_check.results }}"
+
+    - name: Check systemd service file exists
+      ansible.builtin.stat:
+        path: /etc/systemd/system/hytale-server.service
+      register: service_file
+
+    - name: Assert systemd service file exists
+      ansible.builtin.assert:
+        that:
+          - service_file.stat.exists
+          - service_file.stat.isreg
+
+    - name: Check Java is installed
+      ansible.builtin.command: java -version
+      changed_when: false
+      register: java_check
+
+    - name: Assert Java 25 is available
+      ansible.builtin.assert:
+        that:
+          - "'25' in java_check.stderr or '25' in java_check.stdout"

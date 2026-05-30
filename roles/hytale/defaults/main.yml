@@ -18,7 +18,9 @@ hytale_log_dir: /var/log/hytale
 hytale_game_zip: "{{ hytale_installer_dir }}/game.zip"
 
 # Our domain and port configuration
-hytale_domain: hytale.example.com
+hytale_fqdn: hytale.example.com
+use_zeroconf: false
+hytale_zeroconf_hostname: hytale
 hytale_port: 5520
 hytale_bind_address: "0.0.0.0"
 

@@ -10,6 +10,10 @@ This repository uses Python and Ansible. You can run this directly on the server
 Once you copy/git-clone this repository, you can install ansible and the other prerequisites with this command:
 
 ``` bash
+git clone https://github.com/morgajel/hytale-server hytale-server
+cd hytale-server/
+python3 -m venv .venv
+source .venv/bin/activate
 pip3 install --user -r requirements.txt
 ```
 

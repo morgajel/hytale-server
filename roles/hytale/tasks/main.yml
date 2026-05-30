@@ -10,6 +10,11 @@
     state: present
   become: true
 
+- name: Configure zeroconf
+  ansible.builtin.include_tasks:
+    file: zeroconf.yaml
+  when: use_zeroconf | default(false)
+
 - name: Create hytale group
   ansible.builtin.group:
     name: "{{ hytale_group }}"
@@ -87,4 +92,60 @@
   environment:
     PATH: "{{ hytale_installer_dir }}"
 
-# TODO finish it...
+# General ideas of what do to...
+# - name: Create systemd service unit
+#   ansible.builtin.template:
+#     src: hytale-server.service.j2
+#     dest: "/etc/systemd/system/{{ hytale_systemd_service }}.service"
+#     owner: root
+#     group: root
+#     mode: '0644'
+#   become: true
+#   notify:
+#     - reload systemd
+#     - restart hytale server
+#
+# - name: Create backup script
+#   ansible.builtin.template:
+#     src: hytale-backup.sh.j2
+#     dest: "{{ hytale_installer_dir }}/hytale-backup.sh"
+#     owner: "{{ hytale_user }}"
+#     group: "{{ hytale_group }}"
+#     mode: '0750'
+#   become: true
+
+# - name: Create backup cron job
+#   ansible.builtin.cron:
+#     name: "Hytale universe backup"
+#     cron_file: hytale-backup
+#     user: "{{ hytale_user }}"
+#     minute: "0"
+#     hour: "2"
+#     job: "{{ hytale_installer_dir }}/hytale-backup.sh"
+#     state: present
+#   become: true
+#   when: hytale_backup_enabled is true
+
+# - name: Configure firewall for Hytale
+#   community.general.ufw:
+#     rule: allow
+#     port: "{{ hytale_port }}"
+#     proto: udp
+#     comment: "Hytale server QUIC"
+#   become: true
+
+# - name: Enable and start hytale service
+#   ansible.builtin.systemd_service:
+#     name: "{{ hytale_systemd_service }}"
+#     state: started
+#     enabled: true
+#     daemon_reload: true
+#   become: true
+
+# - name: Wait for Hytale server to be ready
+#   ansible.builtin.wait_for:
+#     port: "{{ hytale_port }}"
+#     proto: udp
+#     state: started
+#     timeout: 60
+#   become: true

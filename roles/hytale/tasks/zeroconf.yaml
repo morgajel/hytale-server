@@ -1,0 +1,19 @@
+---
+- name: Install required packages
+  ansible.builtin.apt:
+    package: avahi-daemon
+    state: present
+  become: true
+
+- name: Set server hostname
+  ansible.posix.hostname:
+    name: "{{ hytale_zeroconf_hostname }}"
+  become: true
+
+- name: Enable and start avahi-daemon service
+  ansible.builtin.systemd:
+    name: avahi-daemon
+    enabled: true
+    state: started
+    daemon_reload: true
+  become: true

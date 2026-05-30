@@ -1,0 +1,19 @@
+{
+  "ansible.linting.enabled": true,
+  "ansible.linting.lintOnChange": true,
+  "ansible.validation.enabled": true,
+  "python.defaultInterpreterPath": "/usr/bin/python3",
+  "[yaml]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "editor.formatOnSave": true,
+    "editor.insertSpaces": true,
+    "editor.tabSize": 2
+},
+"python-envs.pythonProjects": [
+    {
+        "path": ".",
+        "envManager": "ms-python.python:venv",
+        "packageManager": "ms-python.python:pip"
+    }
+]
+}

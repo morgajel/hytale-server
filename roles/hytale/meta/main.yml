@@ -1,0 +1,18 @@
+---
+galaxy_info:
+  author: morgajel
+  description: Install and manage a Hytale server
+  company: morgajel
+  license: MIT-0
+  min_ansible_version: "2.10"
+  platforms:
+    - name: Ubuntu
+      versions:
+        - resolute
+  galaxy_tags:
+    - hytale
+    - gameserver
+    - java
+    - systemd
+
+dependencies: []

@@ -1,0 +1,45 @@
+[Unit]
+Description=Hytale Game Server
+Documentation=https://hytale.com
+After=network-online.target
+Wants=network-online.target
+ConditionPathExists={{ hytale_install_dir }}/HytaleServer.jar
+
+[Service]
+Type=simple
+User={{ hytale_user }}
+Group={{ hytale_group }}
+WorkingDirectory={{ hytale_data_dir }}
+ExecStart=/usr/bin/java -Xms{{ hytale_jvm_memory_min }} -Xmx{{ hytale_jvm_memory_max }} -jar {{ hytale_install_dir }}/HytaleServer.jar nogui
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=hytale-server
+Restart=on-failure
+RestartSec=10
+StartLimitInterval=600
+StartLimitBurst=3
+
+Environment="HYTALE_CONFIG_DIR={{ hytale_config_dir }}"
+Environment="HYTALE_DATA_DIR={{ hytale_data_dir }}"
+Environment="HYTALE_LOG_DIR={{ hytale_log_dir }}"
+
+ProtectSystem=full
+ProtectHome=yes
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectClock=yes
+ProtectHostname=yes
+LockPersonality=yes
+RestrictRealtime=yes
+RestrictNamespaces=yes
+SystemCallFilter=@system-service
+UMask=0077
+
+ReadWritePaths={{ hytale_data_dir }}
+ReadWritePaths={{ hytale_log_dir }}
+ReadWritePaths={{ hytale_config_dir }}
+
+[Install]
+WantedBy=multi-user.target

@@ -1,8 +1,10 @@
+DEPLOYMENT_GUIDE.sh
 **/.ansible.log
 .ansible/
 *.retry
 .env
 .env.local
+inventory.yml
 inventory.ini
 hosts.yml
 *.tar.gz
@@ -12,7 +14,7 @@ __pycache__/
 .molecule/
 .pytest_cache/
 .tox/
-venv/
+.venv/
 *.pyc
 .DS_Store
 .vscode/launch.json

@@ -1,0 +1,4 @@
+---
+
+hytale_systemd_service: hytale-server
+hytale_service_file: "{{ hytale_config_dir }}/hytale-server.service"
