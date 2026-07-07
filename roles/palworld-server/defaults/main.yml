@@ -1,0 +1,38 @@
+---
+palworld_user: palworld
+palworld_group: palworld
+palworld_user_shell: /usr/sbin/nologin
+palworld_user_home: /var/lib/palworld
+
+# Where the server lives
+palworld_install_dir: /opt/palworld
+# where the installer downloads and unpacks the game files
+palworld_installer_dir: /opt/palworld-installer
+# where the server stores world data, player data, and other runtime-generated files
+palworld_data_dir: /var/lib/palworld
+# where configuration files are stored
+palworld_config_dir: /etc/palworld
+# Where logs are stored
+palworld_log_dir: /var/log/palworld
+# where the game.zip is stored
+
+# Our domain and port configuration
+palworld_fqdn: palworld.example.com
+palworld_zeroconf_hostname: palworld
+palworld_port: 8211
+palworld_bind_address: "0.0.0.0"
+palworld_ssh_port: 22
+
+palworld_systemd_service: palworld-server
+
+
+palworld_required_packages:
+  - unzip
+  - curl
+  - rsync
+  - inxi
+
+palworld_steamcmd_package: steamcmd
+palworld_steamcmd_bin: /usr/games/steamcmd
+palworld_steamcmd_app_id: "2394010"
+palworld_steamcmd_login: anonymous

@@ -1,9 +1,9 @@
 ---
-- name: Provision Hytale Server
+- name: Provision Gaming Server
   hosts: all
   gather_facts: true
   become: true
   tasks:
-    - name: Include hytale role
+    - name: Include palworld-server role
       ansible.builtin.include_role:
-        name: hytale
+        name: palworld-server

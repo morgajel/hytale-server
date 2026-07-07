@@ -1,0 +1,266 @@
+---
+- name: Assert target OS is Ubuntu
+  ansible.builtin.assert:
+    that:
+      - ansible_facts.distribution == 'Ubuntu'
+    fail_msg: "This role only supports Ubuntu systems."
+
+- name: Debug palworld_use_zeroconf variable
+  ansible.builtin.debug:
+    msg: "palworld_use_zeroconf is defined: {{ palworld_use_zeroconf is defined }}, value: {{ palworld_use_zeroconf | default('UNDEFINED') }}"
+
+- name: Enable Ubuntu multiverse repository
+  ansible.builtin.apt_repository:
+    repo: "deb http://archive.ubuntu.com/ubuntu {{ ansible_facts.distribution_release }} multiverse"
+    state: present
+    filename: "ubuntu-{{ ansible_facts.distribution_release }}-multiverse"
+  become: true
+
+- name: Enable i386 architecture
+  ansible.builtin.command:
+    cmd: dpkg --add-architecture i386
+  register: add_i386_arch
+  changed_when: add_i386_arch.rc == 0
+  failed_when:
+    - add_i386_arch.rc != 0
+    - "'already' not in add_i386_arch.stderr | default('')"
+  become: true
+
+- name: Update package cache
+  ansible.builtin.apt:
+    update_cache: true
+  become: true
+
+- name: Install required packages
+  ansible.builtin.apt:
+    package: "{{ palworld_required_packages }}"
+    state: present
+  become: true
+
+- name: Install SteamCMD runtime dependencies
+  ansible.builtin.apt:
+    package:
+      - ca-certificates
+      - curl
+      - tar
+      - gzip
+      - lib32gcc-s1
+      - lib32stdc++6
+    state: present
+  become: true
+
+- name: Install SteamCMD from the package manager
+  ansible.builtin.apt:
+    name: "{{ palworld_steamcmd_package }}"
+    state: latest
+    update_cache: true
+  become: true
+
+- name: Create SteamCMD symlink on PATH
+  ansible.builtin.file:
+    src: /usr/games/steamcmd
+    dest: /usr/local/bin/steamcmd
+    state: link
+    force: true
+  become: true
+
+- name: Set up Zeroconf (Avahi) for local network discovery
+  ansible.builtin.include_tasks:
+    file: zeroconf.yaml
+  when: palworld_use_zeroconf | default(false) | bool
+
+- name: Create palworld group
+  ansible.builtin.group:
+    name: "{{ palworld_group }}"
+    system: true
+    state: present
+  become: true
+
+- name: Create palworld system user
+  ansible.builtin.user:
+    name: "{{ palworld_user }}"
+    group: "{{ palworld_group }}"
+    shell: "{{ palworld_user_shell }}"
+    home: "{{ palworld_user_home }}"
+    createhome: true
+    system: true
+    state: present
+  become: true
+
+- name: Create required directories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: "{{ palworld_user }}"
+    group: "{{ palworld_group }}"
+    mode: '0750'
+  loop:
+    - "{{ palworld_install_dir }}"
+    - "{{ palworld_installer_dir }}"
+    - "{{ palworld_data_dir }}"
+    - "{{ palworld_config_dir }}"
+    - "{{ palworld_log_dir }}"
+  become: true
+
+- name: Create backup directory
+  ansible.builtin.file:
+    path: "{{ palworld_data_dir }}/backups"
+    state: directory
+    owner: "{{ palworld_user }}"
+    group: "{{ palworld_group }}"
+    mode: '0700'
+  become: true
+
+- name: Accept SteamCMD license
+  ansible.builtin.command:
+    argv:
+      - /usr/sbin/runuser
+      - -u
+      - "{{ palworld_user }}"
+      - --
+      - /bin/sh
+      - -c
+      - "HOME={{ palworld_user_home }} {{ palworld_steamcmd_bin }} +quit"
+    stdin: "agree\n"
+  register: steamcmd_license
+  changed_when: steamcmd_license.rc == 0
+  failed_when:
+    - steamcmd_license.rc != 0
+    - "'Steam Console Client' not in steamcmd_license.stdout | default('')"
+  become: true
+
+- name: Install/update Palworld server via SteamCMD
+  ansible.builtin.command:
+    argv:
+      - /usr/sbin/runuser
+      - -u
+      - "{{ palworld_user }}"
+      - --
+      - /bin/sh
+      - -c
+      - "HOME={{ palworld_user_home }} {{ palworld_steamcmd_bin }} +login {{ palworld_steamcmd_login }} +force_install_dir {{ palworld_install_dir }} +app_update {{ palworld_steamcmd_app_id }} validate +quit"
+  register: palworld_steamcmd_update
+  changed_when: palworld_steamcmd_update.rc == 0
+  failed_when: palworld_steamcmd_update.rc != 0
+  become: true
+
+- name: Create Palworld config directory
+  ansible.builtin.file:
+    path: "{{ palworld_install_dir }}/Pal/Saved/Config/LinuxServer"
+    state: directory
+    owner: "{{ palworld_user }}"
+    group: "{{ palworld_group }}"
+    mode: '0755'
+  become: true
+
+- name: Deploy Palworld settings template
+  ansible.builtin.template:
+    src: PalWorldSettings.ini.j2
+    dest: "{{ palworld_install_dir }}/Pal/Saved/Config/LinuxServer/PalWorldSettings.ini"
+    owner: "{{ palworld_user }}"
+    group: "{{ palworld_group }}"
+    mode: '0644'
+  notify:
+    - Restart palworld server
+  become: true
+
+- name: Create Palworld Steam SDK directory
+  ansible.builtin.file:
+    path: "{{ palworld_install_dir }}/.steam/sdk64"
+    state: directory
+    owner: "{{ palworld_user }}"
+    group: "{{ palworld_group }}"
+    mode: '0755'
+  become: true
+
+- name: Copy Steam client library into Steam SDK directory
+  ansible.builtin.copy:
+    src: "{{ palworld_install_dir }}/linux64/steamclient.so"
+    dest: "{{ palworld_install_dir }}/.steam/sdk64/steamclient.so"
+    remote_src: true
+    owner: "{{ palworld_user }}"
+    group: "{{ palworld_group }}"
+    mode: '0644'
+  become: true
+
+- name: Create Palworld systemd service unit
+  ansible.builtin.template:
+    src: palworld-server.service.j2
+    dest: "/etc/systemd/system/{{ palworld_systemd_service }}.service"
+    owner: root
+    group: root
+    mode: '0644'
+  notify:
+    - Reload systemd
+    - Restart palworld server
+  become: true
+
+- name: Install UFW if needed
+  ansible.builtin.apt:
+    name: ufw
+    state: present
+  become: true
+
+- name: Disable UFW IPv6 support
+  ansible.builtin.lineinfile:
+    path: /etc/default/ufw
+    regexp: '^IPV6='
+    line: 'IPV6=no'
+    create: false
+    state: present
+  become: true
+
+- name: Allow SSH traffic through the firewall
+  community.general.ufw:
+    rule: allow
+    port: "{{ palworld_ssh_port }}"
+    proto: tcp
+  become: true
+
+
+- name: Allow Palworld traffic through the firewall
+  community.general.ufw:
+    rule: allow
+    port: "{{ palworld_port }}"
+    proto: udp
+  become: true
+
+- name: Enable UFW firewall
+  community.general.ufw:
+    state: enabled
+  become: true
+
+- name: Ensure Palworld server files are owned by the palworld user
+  ansible.builtin.file:
+    path: "{{ palworld_install_dir }}"
+    state: directory
+    recurse: true
+    owner: "{{ palworld_user }}"
+    group: "{{ palworld_group }}"
+    mode: '0750'
+  become: true
+
+- name: Enable and start Palworld server service
+  ansible.builtin.systemd:
+    name: "{{ palworld_systemd_service }}"
+    state: started
+    enabled: true
+    daemon_reload: true
+  become: true
+
+- name: Wait for Palworld service to become active
+  ansible.builtin.systemd:
+    name: "{{ palworld_systemd_service }}"
+  register: palworld_service_status
+  until: palworld_service_status.status.ActiveState == 'active'
+  retries: 30
+  delay: 10
+  become: true
+  when: not ansible_check_mode
+
+- name: Confirm Palworld service is up and running
+  ansible.builtin.assert:
+    that:
+      - palworld_service_status.status.ActiveState == 'active'
+    fail_msg: "Palworld service did not become active within the expected time."
+  when: not ansible_check_mode

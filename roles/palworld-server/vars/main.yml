@@ -1,0 +1,10 @@
+---
+
+palworld_systemd_service: palworld-server
+palworld_service_file: "{{ palworld_config_dir }}/palworld-server.service"
+palworld_command_flags:
+  - -useperfthreads
+  - -NoAsyncLoadingThread
+  - -UseMultithreadForDS
+  - -players=12
+  - -NumberOfWorkerThreadsServer=4
