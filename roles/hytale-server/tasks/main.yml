@@ -1,4 +1,8 @@
 ---
+- name: Debug hytale_use_zeroconf variable
+  ansible.builtin.debug:
+    msg: "hytale_use_zeroconf is defined: {{ hytale_use_zeroconf is defined }}, value: {{ hytale_use_zeroconf | default('UNDEFINED') }}"
+
 - name: Update package cache
   ansible.builtin.apt:
     update_cache: true
@@ -10,10 +14,10 @@
     state: present
   become: true
 
-- name: Configure zeroconf
+- name: Set up Zeroconf (Avahi) for local network discovery
   ansible.builtin.include_tasks:
     file: zeroconf.yaml
-  when: use_zeroconf | default(false)
+  when: hytale_use_zeroconf | default(false) | bool
 
 - name: Create hytale group
   ansible.builtin.group:
@@ -82,15 +86,15 @@
     group: "{{ hytale_group }}"
   become: true
 
-- name: Run Hytale downloader
-  ansible.builtin.command:
-    argv:
-      - hytale-downloader-linux-amd64
-      - -download-path
-      - "{{ hytale_game_zip }}"
-    creates: "{{ hytale_game_zip }}"
-  environment:
-    PATH: "{{ hytale_installer_dir }}"
+# - name: Run Hytale downloader
+#   ansible.builtin.command:
+#     argv:
+#       - hytale-downloader-linux-amd64
+#       - -download-path
+#       - "{{ hytale_game_zip }}"
+#     creates: "{{ hytale_game_zip }}"
+#   environment:
+#     PATH: "{{ hytale_installer_dir }}"
 
 # General ideas of what do to...
 # - name: Create systemd service unit

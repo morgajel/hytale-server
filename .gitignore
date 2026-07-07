@@ -1,4 +1,5 @@
 DEPLOYMENT_GUIDE.sh
+run.log
 **/.ansible.log
 .ansible/
 *.retry

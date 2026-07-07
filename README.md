@@ -1,6 +1,6 @@
 # Hytale Server Provisioning
 
-Hi there! This repo is designed to turn a raw, brand new ubuntu 2026.04 LTS server into a fairly simple and secure hytale server.
+Hi there! The goal of this repo is to turn a raw, brand new ubuntu 2026.04 LTS server into a fairly simple and secure hytale server with minimal configuration. All you need to do is clone this repository, create an inventory.yml file (based on the inventory.example.yml file), and run it.
 
 There are some things to be aware of- Due to the way they authenticate, it makes it kind of a pain ini the ass to get your system authenticated, so I need to work out the best way to do that.
 
@@ -15,20 +15,14 @@ cd hytale-server/
 python3 -m venv .venv
 source .venv/bin/activate
 pip3 install --user -r requirements.txt
+ansible-galaxy install -r requirements.yml
+
 ```
 
 that should get you everything else you need.
 
 ## Quick Start
 
-
-### Install Dependencies
-
-First you'll need to install some Ansible collections used by this project.
-
-```bash
-ansible-galaxy install -r requirements.yml
-```
 
 ### Create Inventory file
 
@@ -54,41 +48,7 @@ ansible-playbook -i inventory.yml playbook.yml
 │       ├── meta/            # Role metadata
 │       ├── vars/            # Override variables
 │       └── tests/           # Test inventory
-├── molecule/                # Molecule testing
-│   └── default/
 ├── requirements.yml         # Ansible collections
 ├── requirements.txt         # python dependencies
 └── .ansible-lint           # Linting configuration
 ```
-
-## Role Variables
-
-See `roles/hytale/README.md` for complete variable documentation.
-
-Key variables for 16GB RAM system:
-- `hytale_jvm_memory_min`: 6400m
-- `hytale_jvm_memory_max`: 12800m
-
-## Testing
-
-```bash
-molecule test
-```
-
-## Server Access
-
-After successful deployment:
-
-```bash
-ssh testuser@192.168.0.13
-sudo journalctl -u hytale-server -f
-```
-
-## Verification
-
-Check service status:
-
-```bash
-ansible hytale_servers -i inventory.ini -m systemd_service -a "name=hytale-server"
-```
-

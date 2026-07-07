@@ -6,7 +6,7 @@
   become: true
 
 - name: Set server hostname
-  ansible.posix.hostname:
+  ansible.builtin.hostname:
     name: "{{ hytale_zeroconf_hostname }}"
   become: true
 

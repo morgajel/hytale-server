@@ -1,0 +1,3 @@
+[submodule "compose/palworld-dedicated-server-docker"]
+	path = compose/palworld-dedicated-server-docker
+	url = https://github.com/pocketpairjp/palworld-dedicated-server-docker

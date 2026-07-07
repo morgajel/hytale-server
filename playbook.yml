@@ -3,5 +3,7 @@
   hosts: all
   gather_facts: true
   become: true
-  roles:
-    - hytale
+  tasks:
+    - name: Include hytale role
+      ansible.builtin.include_role:
+        name: hytale
